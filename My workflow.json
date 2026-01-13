@@ -1,0 +1,332 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "notice": "Click to manually trigger PDF ingestion into the knowledge base"
+      },
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        928
+      ],
+      "id": "5306d5ae-575a-4bfa-9d8b-9ccd2a24cbd1",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi! I can help you search through our knowledge base. Ask me anything!",
+        "options": {}
+      },
+      "id": "24cc861b-8025-4d10-bbb4-9c76b99aed35",
+      "name": "Chatbot Query Interface",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -704,
+        1568
+      ],
+      "webhookId": "149ac9ec-73a6-4a2b-ae75-a5a44c7231b9"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a helpful AI assistant with access to a knowledge base. Use the knowledge_base_search tool to find relevant information from documents, Notion pages, and PDFs to answer user questions accurately. Always cite the source of your information when possible."
+        }
+      },
+      "id": "26062bdb-543a-4951-9e0c-d9527ce683e4",
+      "name": "RAG Query Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -432,
+        1568
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "2a9403c0-8500-42f6-8f82-0d4ee6649a74",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -480,
+        1792
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "fvD81dQZjXfsqmaQ",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "b0a1dff9-c363-4c91-b186-1ee8693d13cf",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        1792
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the knowledge base for relevant information from documents, Notion pages, and PDFs",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "knowledge_base"
+        }
+      },
+      "id": "2195cfc6-4d32-44cb-88e3-8f4679459a57",
+      "name": "Vector Store for Retrieval",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        -224,
+        1792
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c73edd8f-9689-4516-b61d-f7197c5e7b16",
+      "name": "OpenAI Embeddings for Query",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -144,
+        2000
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "fvD81dQZjXfsqmaQ",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "knowledge_base"
+        }
+      },
+      "id": "9f7577c5-339a-44ae-8b21-0be24b629158",
+      "name": "Vector Store for Ingestion",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        -224,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ee190ff8-4588-486a-9340-13177138ab68",
+      "name": "OpenAI Embeddings for Ingestion",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -256,
+        944
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "fvD81dQZjXfsqmaQ",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 200,
+        "options": {}
+      },
+      "id": "b5c83218-9a07-499e-9c44-dbe23ce4642d",
+      "name": "Text Chunker",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "id": "11375c04-459f-4c51-aa99-f98012b87113",
+      "name": "Document Loader1",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -128,
+        944
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "1c8d82be-eb89-49d8-9dd3-081e908ed61b",
+      "name": "Extract Text from PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -480,
+        928
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chatbot Query Interface": {
+      "main": [
+        [
+          {
+            "node": "RAG Query Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "RAG Query Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "RAG Query Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store for Retrieval": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG Query Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Embeddings for Query": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Vector Store for Retrieval",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Extract Text from PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Embeddings for Ingestion": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Vector Store for Ingestion",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Chunker": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Document Loader1",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document Loader1": {
+      "ai_document": [
+        [
+          {
+            "node": "Vector Store for Ingestion",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text from PDF": {
+      "main": [
+        [
+          {
+            "node": "Vector Store for Ingestion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "db39166f-dc6b-45af-8a6e-ec12a3ed2cf0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2a9ea235e1cf97d36f5848ce99e40fa4d0e8e9a3dd0ab9df07c7c414d8a61890"
+  },
+  "id": "3N6Wq8G6HZnvEYiy-3JD_",
+  "tags": []
+}
